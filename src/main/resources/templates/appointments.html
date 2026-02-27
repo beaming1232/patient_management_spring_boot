@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Appointments – MediCare</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+  <a href="/" class="navbar-brand-logo">
+    <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="rgba(255,255,255,0.2)"/>
+      <path d="M20 8v6M20 26v6M8 20h6M26 20h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="5" fill="white"/></svg>
+    MediCare
+  </a>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/doctors">Doctors</a>
+    <a href="/dashboard" data-auth="true">Dashboard</a>
+    <a href="/appointments" class="active" data-auth="true">My Appointments</a>
+    <a href="/profile" data-auth="true">Profile</a>
+    <a href="/doctor/login" style="color:rgba(255,255,255,.8);">👨‍⚕️ Doctor</a>
+    <a href="/admin/login" style="color:rgba(255,255,255,.8);">⚙️ Admin</a>
+    <span data-auth="true" style="display:none;align-items:center;gap:.5rem;color:rgba(255,255,255,.85);font-size:.9rem;">
+      👋 Hi, <strong class="nav-patient-name"></strong>
+    </span>
+    <button data-auth="true" onclick="logout()" class="btn-nav-cta" style="display:none;border:none;cursor:pointer;">Logout</button>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <h1>📋 My Appointments</h1>
+    <p>Track and manage all your healthcare appointments</p>
+    <div class="breadcrumb-custom">
+      <a href="/">Home</a> › <a href="/dashboard">Dashboard</a> › Appointments
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+  <!-- FILTER TABS -->
+  <div class="filter-bar fade-in" style="gap:.6rem;">
+    <button class="btn-primary-custom filter-tab active" data-filter="ALL"    onclick="setFilter('ALL',this)">All</button>
+    <button class="btn-outline-custom filter-tab"        data-filter="BOOKED"   onclick="setFilter('BOOKED',this)">🟢 Upcoming</button>
+    <button class="btn-outline-custom filter-tab"        data-filter="COMPLETED" onclick="setFilter('COMPLETED',this)">✅ Completed</button>
+    <button class="btn-outline-custom filter-tab"        data-filter="CANCELED"  onclick="setFilter('CANCELED',this)">❌ Cancelled</button>
+    <a href="/book" class="btn-success-custom" style="margin-left:auto;text-decoration:none;">+ New Appointment</a>
+  </div>
+
+  <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1.2rem;">
+    Showing <span id="count-label" style="font-weight:700;color:var(--primary);">…</span> appointment(s)
+  </p>
+
+  <!-- APPOINTMENTS LIST -->
+  <div id="appts-list">
+    <div class="text-center py-5">
+      <div class="spinner-ring mx-auto"></div>
+      <p style="margin-top:1rem;color:var(--text-muted);">Loading appointments…</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- CANCEL MODAL -->
+<div id="cancel-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:2rem;max-width:400px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.2);">
+    <h4 style="font-weight:700;margin-bottom:.75rem;">Cancel Appointment?</h4>
+    <p style="color:var(--text-muted);font-size:.92rem;">
+      Are you sure you want to cancel <strong id="cancel-appt-label"></strong>?
+      This action cannot be undone.
+    </p>
+    <div style="display:flex;gap:.75rem;margin-top:1.5rem;justify-content:flex-end;">
+      <button onclick="closeModal()" class="btn-outline-custom">Keep It</button>
+      <button onclick="confirmCancel()" class="btn-danger-custom" style="padding:.6rem 1.4rem;">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container text-center">
+    <p style="margin:0;font-size:.85rem;">&copy; 2026 MediCare · <a href="/">Home</a></p>
+  </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+  Auth.requireLogin();
+
+  const patient = Auth.get();
+  let allAppts    = [];
+  let currentFilter = 'ALL';
+  let cancelId    = null;
+  let doctors     = {};
+
+  // Load doctors map
+  (async () => {
+    try {
+      const list = await apiFetch('/api/doctors/all');
+      list.forEach(d => { doctors[d.doctorId] = d; });
+    } catch {}
+  })();
+
+  // ── Filters ──
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach(b => {
+      b.classList.remove('active');
+      // toggle styles
+      if (b.classList.contains('btn-primary-custom')) {
+        b.classList.replace('btn-primary-custom', 'btn-outline-custom');
+      }
+    });
+    btn.classList.add('active');
+    btn.classList.replace('btn-outline-custom', 'btn-primary-custom');
+    renderAppointments();
+  }
+
+  function renderAppointments() {
+    const filtered = currentFilter === 'ALL'
+      ? allAppts
+      : allAppts.filter(a => a.status === currentFilter);
+
+    document.getElementById('count-label').textContent = filtered.length;
+    const container = document.getElementById('appts-list');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <h4>No ${currentFilter === 'ALL' ? '' : currentFilter.toLowerCase()} appointments</h4>
+          <p>${currentFilter === 'ALL'
+            ? "You haven't booked any appointments yet."
+            : `No ${currentFilter.toLowerCase()} appointments found.`}
+          </p>
+          ${currentFilter === 'ALL' ? '<a href="/book" class="btn-primary-custom">Book Now</a>' : ''}
+        </div>`;
+      return;
+    }
+
+    // Sort: newest first
+    const sorted = [...filtered].sort((a, b) =>
+      new Date(b.appointmentDate) - new Date(a.appointmentDate)
+    );
+
+    container.innerHTML = sorted.map(a => {
+      const { day, month } = getDayMonth(a.appointmentDate);
+      const statusClass = a.status === 'BOOKED' ? 'booked' : a.status === 'CANCELED' ? 'canceled' : 'completed';
+      const doctor      = doctors[a.doctorId];
+      const doctorName  = doctor ? `Dr. ${doctor.name} (${doctor.specialization || 'General'})` : `Doctor #${a.doctorId}`;
+      const canCancel   = a.status === 'BOOKED';
+
+      return `
+        <div class="appointment-card ${a.status} fade-in">
+          <div class="appt-date-box" style="${a.status==='CANCELED'?'background:linear-gradient(135deg,#e74c3c,#c0392b)':a.status==='COMPLETED'?'background:linear-gradient(135deg,#27ae60,#1e8449)':''}">
+            <div class="day">${day}</div>
+            <div class="month">${month}</div>
+          </div>
+          <div class="appt-details">
+            <h5>Appointment #${a.appointmentId}</h5>
+            <p>👨‍⚕️ ${doctorName}</p>
+            <p style="margin-top:.25rem;">🕐 ${formatTime(a.timeSlot)} &nbsp;·&nbsp; 📅 ${formatDate(a.appointmentDate)}</p>
+          </div>
+          <div class="appt-status-wrap d-flex flex-column align-items-end gap-2">
+            <span class="badge-status badge-${statusClass}">${a.status}</span>
+            ${canCancel ? `
+              <button onclick="openCancelModal(${a.appointmentId}, '${formatDate(a.appointmentDate)}')"
+                      class="btn-danger-custom" style="font-size:.78rem;padding:.35rem .9rem;">
+                Cancel
+              </button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Cancel modal ──
+  function openCancelModal(id, dateStr) {
+    cancelId = id;
+    document.getElementById('cancel-appt-label').textContent = `Appointment #${id} on ${dateStr}`;
+    const modal = document.getElementById('cancel-modal');
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('cancel-modal').style.display = 'none';
+    cancelId = null;
+  }
+
+  async function confirmCancel() {
+    if (!cancelId) return;
+    showSpinner();
+    try {
+      await apiFetch(`/api/appointments/cancel/${cancelId}`, { method: 'PUT' });
+      const appt = allAppts.find(a => a.appointmentId === cancelId);
+      if (appt) appt.status = 'CANCELED';
+      closeModal();
+      renderAppointments();
+      showToast('Appointment cancelled successfully.', 'info');
+    } catch (err) {
+      showToast('❌ ' + err.message, 'error');
+    } finally {
+      hideSpinner();
+    }
+  }
+
+  // ── Load ──
+  (async () => {
+    const pid = patient.patientId;
+    if (!pid) {
+      document.getElementById('appts-list').innerHTML =
+        `<div class="alert-custom alert-info-custom">ℹ️ Patient ID not set. Please <a href="/profile">update your profile</a>.</div>`;
+      document.getElementById('count-label').textContent = '0';
+      return;
+    }
+
+    try {
+      allAppts = await apiFetch(`/api/appointments/patient/${pid}`);
+      renderAppointments();
+    } catch (err) {
+      document.getElementById('appts-list').innerHTML =
+        `<div class="alert-custom alert-error-custom">❌ ${err.message}</div>`;
+    }
+  })();
+</script>
+</body>
+</html>

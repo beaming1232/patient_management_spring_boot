@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – MediCare</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+  <a href="/" class="navbar-brand-logo">
+    <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="rgba(255,255,255,0.2)"/>
+      <path d="M20 8v6M20 26v6M8 20h6M26 20h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="5" fill="white"/></svg>
+    MediCare
+  </a>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/doctors">Doctors</a>
+    <a href="/dashboard" class="active" data-auth="true">Dashboard</a>
+    <a href="/appointments" data-auth="true">My Appointments</a>
+    <a href="/profile" data-auth="true">Profile</a>
+    <a href="/doctor/login" style="color:rgba(255,255,255,.8);">👨‍⚕️ Doctor</a>
+    <a href="/admin/login" style="color:rgba(255,255,255,.8);">⚙️ Admin</a>
+    <span data-auth="true" style="display:none;align-items:center;gap:.5rem;color:rgba(255,255,255,.85);font-size:.9rem;">
+      👋 Hi, <strong class="nav-patient-name"></strong>
+    </span>
+    <button data-auth="true" onclick="logout()" class="btn-nav-cta" style="display:none;border:none;cursor:pointer;">Logout</button>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <h1>🏠 Dashboard</h1>
+    <p>Your personal health overview</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+  <!-- WELCOME BANNER -->
+  <div class="dashboard-welcome fade-in">
+    <div class="row align-items-center">
+      <div class="col">
+        <h2 id="welcome-name">Welcome back! 👋</h2>
+        <p id="welcome-email">Loading your profile…</p>
+      </div>
+      <div class="col-auto d-none d-md-block" style="font-size:3.5rem;opacity:.5;">🩺</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-number" id="cnt-total">—</div>
+        <div class="stat-label">Total Appointments</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#27ae60">
+        <div class="stat-icon">✅</div>
+        <div class="stat-number" id="cnt-booked">—</div>
+        <div class="stat-label">Upcoming</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:var(--danger)">
+        <div class="stat-icon">❌</div>
+        <div class="stat-number" id="cnt-canceled">—</div>
+        <div class="stat-label">Cancelled</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:var(--accent)">
+        <div class="stat-icon">👨‍⚕️</div>
+        <div class="stat-number" id="cnt-doctors">—</div>
+        <div class="stat-label">Doctors Available</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="panel-card mb-4">
+    <div class="panel-header">⚡ Quick Actions</div>
+    <div class="panel-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3">
+          <a href="/book" class="quick-action-card">
+            <span class="qa-icon">📅</span>
+            <span class="qa-label">Book Appointment</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/appointments" class="quick-action-card">
+            <span class="qa-icon">📋</span>
+            <span class="qa-label">My Appointments</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/doctors" class="quick-action-card">
+            <span class="qa-icon">👨‍⚕️</span>
+            <span class="qa-label">Browse Doctors</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/profile" class="quick-action-card">
+            <span class="qa-icon">✏️</span>
+            <span class="qa-label">Edit Profile</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT APPOINTMENTS -->
+  <div class="panel-card">
+    <div class="panel-header">
+      🗓️ Recent Appointments
+      <a href="/appointments" style="margin-left:auto;font-size:.82rem;font-weight:500;color:var(--primary);">View All →</a>
+    </div>
+    <div class="panel-body" id="recent-appts">
+      <div class="empty-state">
+        <div class="spinner-ring mx-auto"></div>
+        <p style="margin-top:1rem;">Loading appointments…</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container text-center">
+    <p style="margin:0;font-size:.85rem;">&copy; 2026 MediCare · <a href="/">Home</a></p>
+  </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+  Auth.requireLogin();
+
+  const patient = Auth.get();
+
+  // Update welcome banner
+  document.getElementById('welcome-name').textContent =
+    'Welcome back, ' + (patient.name || 'Patient') + '! 👋';
+  document.getElementById('welcome-email').textContent =
+    patient.email || '';
+
+  // Load doctors count
+  fetch('/api/doctors/all')
+    .then(r => r.json())
+    .then(d => { document.getElementById('cnt-doctors').textContent = d.length; })
+    .catch(() => {});
+
+  // Load appointments (need patientId)
+  async function loadAppointments() {
+    const pid = patient.patientId;
+    if (!pid) {
+      document.getElementById('recent-appts').innerHTML =
+        `<div class="alert-custom alert-info-custom">ℹ️ Patient ID not found. Please <a href="/profile">update your profile</a> first.</div>`;
+      ['cnt-total','cnt-booked','cnt-canceled'].forEach(id => {
+        document.getElementById(id).textContent = '0';
+      });
+      return;
+    }
+
+    try {
+      const appts = await apiFetch(`/api/appointments/patient/${pid}`);
+
+      // Stats
+      document.getElementById('cnt-total').textContent    = appts.length;
+      document.getElementById('cnt-booked').textContent   = appts.filter(a => a.status === 'BOOKED').length;
+      document.getElementById('cnt-canceled').textContent = appts.filter(a => a.status === 'CANCELED').length;
+
+      // Recent (last 5)
+      const recent = [...appts].reverse().slice(0, 5);
+      const container = document.getElementById('recent-appts');
+
+      if (recent.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <h4>No Appointments Yet</h4>
+            <p>You haven't booked any appointments. Start by finding a doctor!</p>
+            <a href="/book" class="btn-primary-custom">Book Now</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = recent.map(a => {
+        const { day, month } = getDayMonth(a.appointmentDate);
+        const statusClass = a.status === 'BOOKED' ? 'booked' : a.status === 'CANCELED' ? 'canceled' : 'completed';
+        return `
+          <div class="appointment-card ${a.status} fade-in">
+            <div class="appt-date-box">
+              <div class="day">${day}</div>
+              <div class="month">${month}</div>
+            </div>
+            <div class="appt-details">
+              <h5>Appointment #${a.appointmentId}</h5>
+              <p>🕐 ${formatTime(a.timeSlot)} &nbsp;·&nbsp; 👨‍⚕️ Doctor #${a.doctorId}</p>
+            </div>
+            <div class="appt-status-wrap">
+              <span class="badge-status badge-${statusClass}">${a.status}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+    } catch (err) {
+      document.getElementById('recent-appts').innerHTML =
+        `<div class="alert-custom alert-error-custom">❌ ${err.message}</div>`;
+    }
+  }
+
+  loadAppointments();
+</script>
+</body>
+</html>

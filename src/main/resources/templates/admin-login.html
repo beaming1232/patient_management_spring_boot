@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login · MediCare</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    body { background: linear-gradient(135deg, #1a2a4a 0%, #1a5276 60%, #117a65 100%); min-height: 100vh; }
+    .auth-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      padding: 2.8rem 2.5rem;
+      width: 100%; max-width: 440px;
+    }
+    .admin-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: linear-gradient(135deg,#1a5276,#117a65);
+      color: #fff; border-radius: 50px;
+      padding: .3rem 1rem; font-size: .8rem; font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .auth-logo  { font-size: 2.8rem; margin-bottom: .3rem; }
+    .auth-brand { font-size: 1.6rem; font-weight: 700; color: #1a5276; }
+    .auth-sub   { color: var(--text-muted); font-size: .88rem; margin-bottom: 1.8rem; }
+    .btn-admin  {
+      background: linear-gradient(135deg, #1a5276, #117a65);
+      color: #fff; border: none; border-radius: var(--radius-md);
+      padding: .75rem 1.5rem; width: 100%; font-size: 1rem;
+      font-weight: 600; cursor: pointer; transition: opacity .2s;
+    }
+    .btn-admin:hover { opacity: .9; }
+    .btn-admin:disabled { opacity: .6; cursor: not-allowed; }
+    .divider { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0; color: var(--text-muted); font-size: .8rem; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
+    .hint-box {
+      background: #eaf4fb; border-left: 4px solid #2980b9;
+      border-radius: var(--radius-sm); padding: .75rem 1rem;
+      font-size: .82rem; color: #1a5276; margin-top: 1.5rem;
+    }
+    .hint-box code { background: rgba(0,0,0,.07); border-radius: 4px; padding: .1rem .4rem; font-size: .82rem; }
+  </style>
+</head>
+<body>
+
+<!-- SPINNER -->
+<div id="global-spinner" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:9999;align-items:center;justify-content:center;">
+  <div class="spinner-ring"></div>
+</div>
+
+<!-- MINIMAL NAVBAR -->
+<nav class="navbar-custom">
+  <div class="container d-flex align-items-center justify-content-between" style="height:100%;">
+    <a href="/" class="brand-logo">🏥 MediCare</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/login">Patient Login</a>
+      <a href="/doctor/login">Doctor Login</a>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN CARD -->
+<div class="d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 70px); padding: 2rem 1rem;">
+  <div class="auth-card">
+
+    <div class="text-center mb-4">
+      <div class="auth-logo">🛡️</div>
+      <div class="admin-badge">⚙️ Admin Portal</div>
+      <div class="auth-brand">Admin Sign In</div>
+      <div class="auth-sub">Manage doctors, schedules and the MediCare system</div>
+    </div>
+
+    <div id="msg-box"></div>
+
+    <form id="admin-login-form" novalidate>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">📧 Admin Email</label>
+        <div class="input-group-icon">
+          <span class="icon">✉️</span>
+          <input type="email" id="email" class="form-control"
+                 placeholder="admin@medicare.com" required autofocus/>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">🔒 Password</label>
+        <div class="input-group-icon" style="position:relative;">
+          <span class="icon">🔑</span>
+          <input type="password" id="password" class="form-control"
+                 placeholder="Your admin password" required/>
+          <button type="button" id="toggle-pw"
+            style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;">
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-admin" id="login-btn">
+        🔓 Sign In as Admin
+      </button>
+    </form>
+
+    <!-- Default credentials hint -->
+    <div class="hint-box">
+      <strong>🔑 Default credentials</strong><br/>
+      Email: <code>admin@medicare.com</code><br/>
+      Password: <code>admin123</code>
+    </div>
+
+    <div class="divider">or</div>
+    <div class="text-center" style="font-size:.88rem;">
+      <a href="/" style="color:var(--text-muted);">← Back to Home</a>
+      &nbsp;·&nbsp;
+      <a href="/doctor/login" style="color:var(--text-muted);">Doctor Login</a>
+    </div>
+
+  </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+  // Already logged in? redirect straight to admin panel
+  AdminAuth.redirectIfLoggedIn();
+
+  // Toggle password visibility
+  document.getElementById('toggle-pw').addEventListener('click', () => {
+    const pw  = document.getElementById('password');
+    const btn = document.getElementById('toggle-pw');
+    pw.type   = pw.type === 'password' ? 'text' : 'password';
+    btn.textContent = pw.type === 'password' ? '👁️' : '🙈';
+  });
+
+  const msgBox = document.getElementById('msg-box');
+  function showMsg(text, type) {
+    msgBox.innerHTML = `<div class="alert-custom alert-${type}-custom">${text}</div>`;
+  }
+
+  document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      showMsg('⚠️ Please enter both email and password.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('login-btn');
+    btn.disabled    = true;
+    btn.textContent = 'Signing in…';
+    showSpinner();
+
+    try {
+      const params = new URLSearchParams({ email, password });
+      const res = await fetch(`/api/admin/login?${params}`, { method: 'POST' });
+
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err || 'Login failed.');
+      }
+
+      const admin = await res.json();
+      AdminAuth.save(admin);
+      showToast(`Welcome, ${admin.name || 'Admin'}! 👋`, 'success');
+      setTimeout(() => { window.location.href = '/admin'; }, 700);
+    } catch (err) {
+      showMsg('❌ ' + err.message, 'error');
+      btn.disabled    = false;
+      btn.textContent = '🔓 Sign In as Admin';
+    } finally {
+      hideSpinner();
+    }
+  });
+</script>
+</body>
+</html>

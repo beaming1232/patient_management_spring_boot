@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediCare – Patient Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- ═══════════════  NAVBAR  ═══════════════ -->
+<nav class="navbar-custom">
+  <a href="/" class="navbar-brand-logo">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="rgba(255,255,255,0.2)"/>
+      <path d="M20 8v6M20 26v6M8 20h6M26 20h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="5" fill="white"/>
+    </svg>
+    MediCare
+  </a>
+  <button class="hamburger" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/doctors">Doctors</a>
+    <a href="/dashboard" data-auth="true">Dashboard</a>
+    <a href="/appointments" data-auth="true">My Appointments</a>
+    <a href="/profile" data-auth="true">Profile</a>
+    <a href="/doctor/login" style="color:rgba(255,255,255,.8);">👨‍⚕️ Doctor</a>
+    <a href="/admin/login" style="color:rgba(255,255,255,.8);">⚙️ Admin</a>
+    <a href="/login" class="btn-nav-cta" data-auth="false">Login</a>
+    <a href="/register" class="btn-nav-cta" style="margin-left:.4rem" data-auth="false">Register</a>
+    <span data-auth="true" style="display:none;align-items:center;gap:.5rem;color:rgba(255,255,255,.85);font-size:.9rem;">
+      👋 Hi, <strong class="nav-patient-name"></strong>
+    </span>
+    <button data-auth="true" onclick="logout()" class="btn-nav-cta" style="display:none;border:none;cursor:pointer;">Logout</button>
+  </div>
+</nav>
+
+<!-- ═══════════════  HERO  ═══════════════ -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 hero-content fade-in">
+        <div class="hero-badge">🏥 Trusted Healthcare Platform</div>
+        <h1 class="hero-title">
+          Your Health,<br/>
+          <span>Our Priority</span>
+        </h1>
+        <p class="hero-subtitle">
+          Book appointments with top specialists, manage your health records, and
+          get the care you deserve — all in one seamless platform.
+        </p>
+        <div class="hero-actions">
+          <a href="/register" class="btn-hero-primary">Get Started Free</a>
+          <a href="/doctors" class="btn-hero-secondary">Browse Doctors</a>
+        </div>
+      </div>
+      <div class="col-lg-6 d-flex justify-content-center">
+        <div class="hero-card-float fade-in" style="max-width:320px;width:100%">
+          <div style="font-size:4rem;margin-bottom:.75rem;">🩺</div>
+          <h4 style="font-weight:700;margin-bottom:.5rem;color:var(--text-main);">Smart Appointment Booking</h4>
+          <p style="color:var(--text-muted);font-size:.9rem;margin:0;">
+            Real-time slot availability, instant confirmations,
+            and easy cancellations.
+          </p>
+          <hr style="border-color:var(--border-color);margin:1rem 0;"/>
+          <div class="row text-center g-0">
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">9AM</div>
+              <div style="font-size:.72rem;color:var(--text-muted);">Opens</div>
+            </div>
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">30m</div>
+              <div style="font-size:.72rem;color:var(--text-muted);">Slots</div>
+            </div>
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">5PM</div>
+              <div style="font-size:.72rem;color:var(--text-muted);">Closes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════  STATS  ═══════════════ -->
+<section class="container stats-row">
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon">👨‍⚕️</div>
+        <div class="stat-number" id="stat-doctors">—</div>
+        <div class="stat-label">Registered Doctors</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:var(--accent)">
+        <div class="stat-icon">📅</div>
+        <div class="stat-number">16</div>
+        <div class="stat-label">Daily Slots/Doctor</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#27ae60">
+        <div class="stat-icon">✅</div>
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Online Booking</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#f39c12">
+        <div class="stat-icon">🔒</div>
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Secure &amp; Private</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════  FEATURES  ═══════════════ -->
+<section class="container py-5 mt-4">
+  <div class="text-center mb-5">
+    <div class="section-title">Everything You Need</div>
+    <div class="divider-line mx-auto"></div>
+    <p class="section-subtitle">A complete healthcare management experience in one place.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card">
+        <div class="feature-icon blue">📋</div>
+        <h5 class="fw-700">Easy Registration</h5>
+        <p class="text-muted" style="font-size:.9rem;margin:0;">
+          Create your patient profile in minutes with secure sign-up.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card">
+        <div class="feature-icon teal">🔍</div>
+        <h5 class="fw-700">Find Specialists</h5>
+        <p class="text-muted" style="font-size:.9rem;margin:0;">
+          Browse doctors by specialization and view their schedules instantly.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card">
+        <div class="feature-icon green">📅</div>
+        <h5 class="fw-700">Book Instantly</h5>
+        <p class="text-muted" style="font-size:.9rem;margin:0;">
+          See real-time available slots and confirm your appointment in seconds.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card">
+        <div class="feature-icon orange">🗂️</div>
+        <h5 class="fw-700">Manage History</h5>
+        <p class="text-muted" style="font-size:.9rem;margin:0;">
+          Track all your appointments, cancel or reschedule with ease.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════  CTA  ═══════════════ -->
+<section class="container pb-5">
+  <div style="background:var(--primary);border-radius:var(--radius-lg);padding:3rem 2rem;text-align:center;color:#fff;">
+    <h2 style="font-weight:700;font-size:clamp(1.35rem,3vw,2rem);margin-bottom:.75rem;">Ready to Take Control of Your Health?</h2>
+    <p style="color:rgba(255,255,255,.75);max-width:500px;margin:0 auto 1.75rem;font-size:.92rem;">
+      Join MediCare today and connect with qualified healthcare professionals at your convenience.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="/register" style="background:#fff;color:var(--primary);padding:.65rem 1.75rem;border-radius:var(--radius-md);font-weight:600;font-size:.92rem;text-decoration:none;border:none;">Create Free Account</a>
+      <a href="/login" style="background:transparent;color:#fff;padding:.65rem 1.75rem;border-radius:var(--radius-md);font-weight:600;font-size:.92rem;text-decoration:none;border:1.5px solid rgba(255,255,255,.45);">Sign In</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════  FOOTER  ═══════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <div class="footer-brand">🏥 MediCare</div>
+        <p style="margin:0;font-size:.85rem;">Empowering patients and doctors through smart healthcare technology.</p>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <div style="display:flex;gap:1.5rem;justify-content:flex-end;flex-wrap:wrap;">
+          <a href="/doctors">Doctors</a>
+          <a href="/register">Register</a>
+          <a href="/login">Login</a>
+          <a href="/admin">Admin</a>
+        </div>
+        <p style="margin:.75rem 0 0;font-size:.82rem;color:rgba(255,255,255,.5);">
+          &copy; 2026 MediCare. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+  // Load doctor count dynamically
+  fetch('/api/doctors/all')
+    .then(r => r.json())
+    .then(data => {
+      const el = document.getElementById('stat-doctors');
+      if (el) el.textContent = data.length;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
