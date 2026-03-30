@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.example.demo.model.Patient;
+import com.example.demo.model.Doctor;
+import com.example.demo.repo.PatientRepository;
+
 @Service
 public class AppointmentService {
 
@@ -21,6 +25,12 @@ public class AppointmentService {
 
     @Autowired
     private DoctorRepository doctorRepository;
+
+    @Autowired
+    private PatientRepository patientRepository;
+
+    @Autowired
+    private NotificationEmailService notificationEmailService;
 
     public Appointment bookAppointment(Appointment appointment) {
         var existing = appointmentRepository.findByDoctorIdAndAppointmentDateAndTimeSlotAndStatus(
@@ -33,7 +43,22 @@ public class AppointmentService {
             throw new RuntimeException("This time slot is already booked for this doctor.");
         }
         appointment.setStatus(Appointment.AppointmentStatus.BOOKED);
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        // Fetch patient and doctor details
+        Patient patient = patientRepository.findById(saved.getPatientId()).orElse(null);
+        Doctor doctor = doctorRepository.findById(saved.getDoctorId()).orElse(null);
+        if (patient != null && doctor != null) {
+            String patientEmail = patient.getEmail();
+            String doctorName = doctor.getName();
+            String doctorDegree = doctor.getSpecialization();
+            String date = saved.getAppointmentDate().toString();
+            String time = saved.getTimeSlot().toString();
+            notificationEmailService.sendAppointmentNotification(
+                patientEmail, doctorName, doctorDegree, date, time
+            );
+        }
+        return saved;
     }
 
     public Appointment cancelAppointment(Integer appointmentId) {
